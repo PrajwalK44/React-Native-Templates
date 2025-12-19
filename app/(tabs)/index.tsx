@@ -3,23 +3,25 @@ import React from "react";
 import { ImageBackground, Text, View } from "react-native";
 import Animated, {
   interpolate,
-  useAnimatedRef,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
-  useScrollOffset,
+  useSharedValue,
 } from "react-native-reanimated";
 
 const IMAGE_HEIGHT = 300;
 
 const Home = () => {
-  const scrollRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollOffset = useScrollOffset(scrollRef);
+  const scrollY = useSharedValue(0);
+  const scrollHandler = useAnimatedScrollHandler((event) => {
+    scrollY.value = event.contentOffset.y;
+  });
 
   const imageAnimationStyle = useAnimatedStyle(() => {
     return {
       transform: [
         {
           translateY: interpolate(
-            scrollOffset.value,
+            scrollY.value,
             [-IMAGE_HEIGHT, 0, IMAGE_HEIGHT],
             [-IMAGE_HEIGHT / 2, 0, -IMAGE_HEIGHT * 0.75]
           ),
@@ -30,7 +32,13 @@ const Home = () => {
 
   return (
     <View className="flex-1 bg-[#121212]">
-      <Animated.ScrollView ref={scrollRef}>
+      <Animated.ScrollView
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1 }}
+        nestedScrollEnabled
+      >
         <Animated.View className={`h-[300px] `} style={imageAnimationStyle}>
           <ImageBackground
             source={require("@/assets/images/gr63.jpg")}
@@ -43,7 +51,7 @@ const Home = () => {
           </ImageBackground>
         </Animated.View>
 
-        <View className="p-4 h-[500px]">
+        <View className="p-4 h-[700px]">
           <Text className="text-white text-2xl font-bold">Item Title</Text>
           <Text className="text-gray-300 mt-2">
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Molestias
